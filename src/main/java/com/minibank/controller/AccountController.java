@@ -1,6 +1,9 @@
-package com.minibank;
+package com.minibank.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.minibank.model.Account;
+import com.minibank.exception.ClientNotFoundException;
+import com.minibank.service.AccountService;
+import com.minibank.service.ClientService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,8 +48,8 @@ public class AccountController {
                 .toList();
     }
 
-    @ExceptionHandler(BankService.ClientNotFoundException.class)
-    public ResponseEntity<?> clientNotFound(BankService.ClientNotFoundException e) {
+    @ExceptionHandler(ClientNotFoundException.class)
+    public ResponseEntity<?> clientNotFound(ClientNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
     }
 

@@ -1,5 +1,6 @@
-package com.minibank;
+package com.minibank.demo;
 
+import com.minibank.model.Client;
 import jakarta.persistence.Persistence;
 
 import java.util.List;

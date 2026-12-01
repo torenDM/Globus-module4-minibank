@@ -1,6 +1,11 @@
-package com.minibank;
+package com.minibank.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.minibank.model.Account;
+import com.minibank.model.Transaction;
+import com.minibank.exception.AccountNotFoundException;
+import com.minibank.exception.InsufficientFundsException;
+import com.minibank.repository.AccountRepository;
+import com.minibank.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +26,7 @@ public class TransferService {
     public void transfer(Long fromId, Long toId, BigDecimal amount) {
         Account from = getAccount(fromId);
         if (from.getBalance().compareTo(amount) < 0) {
-            throw new BankService.InsufficientFundsException(fromId);
+            throw new InsufficientFundsException(fromId);
         }
 
         BigDecimal debit = amount.negate();
@@ -35,12 +40,12 @@ public class TransferService {
 
     private Account getAccount(Long id) {
         return accountRepository.findById(id)
-                .orElseThrow(() -> new BankService.AccountNotFoundException(id));
+                .orElseThrow(() -> new AccountNotFoundException(id));
     }
 
     private void changeBalance(Long id, BigDecimal delta) {
         if (accountRepository.changeBalance(id, delta) == 0) {
-            throw new BankService.AccountNotFoundException(id);
+            throw new AccountNotFoundException(id);
         }
     }
 }

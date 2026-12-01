@@ -1,5 +1,10 @@
-package com.minibank;
+package com.minibank.service;
 
+import com.minibank.model.Account;
+import com.minibank.model.Client;
+import com.minibank.exception.ClientNotFoundException;
+import com.minibank.repository.AccountRepository;
+import com.minibank.repository.ClientRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,7 +19,7 @@ public class AccountService {
 
     public Account openAccount(Long clientId, String accountNumber) {
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new BankService.ClientNotFoundException(clientId));
+                .orElseThrow(() -> new ClientNotFoundException(clientId));
         return accountRepository.save(new Account(client, accountNumber));
     }
 }

@@ -1,4 +1,7 @@
-package com.minibank;
+package com.minibank.demo;
+
+import com.minibank.model.Account;
+import com.minibank.model.Client;
 
 import java.math.BigDecimal;
 
@@ -11,10 +14,6 @@ public class Main {
         Account account1 = bank.openAccount(client.getId(), "ACC-001");
         Account account2 = bank.openAccount(client.getId(), "ACC-002");
 
-        // Пополняем account1 "вручную" переводом с самого себя не получится —
-        // для демо просто задаём баланс напрямую через первый перевод
-        // от несуществующего служебного счёта нет смысла эмулировать,
-        // поэтому просто выставим баланс через пакетный доступ в демо:
         bank.changeBalance(account1.getId(), new BigDecimal("1000.00"));
 
         System.out.println("=== Обычный перевод ===");

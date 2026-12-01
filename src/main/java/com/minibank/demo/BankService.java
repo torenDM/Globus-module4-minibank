@@ -1,11 +1,17 @@
-package com.minibank;
+package com.minibank.demo;
 
 import java.math.BigDecimal;
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+
+import com.minibank.exception.AccountNotFoundException;
+import com.minibank.exception.ClientNotFoundException;
+import com.minibank.exception.InsufficientFundsException;
+import com.minibank.model.Account;
+import com.minibank.model.Client;
+import com.minibank.model.Transaction;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceException;
@@ -34,14 +40,6 @@ import jakarta.persistence.PersistenceException;
 
 public class BankService implements AutoCloseable {
 
-    private final Map<Long, Client> clients = new HashMap<>();
-    private final Map<Long, Account> accounts = new HashMap<>();
-    private final Map<Long, Transaction> transactions = new HashMap<>();
-
-    private final AtomicLong clientIdSeq = new AtomicLong(1);
-    private final AtomicLong accountIdSeq = new AtomicLong(1);
-    private final AtomicLong transactionIdSeq = new AtomicLong(1);
-
     private final EntityManagerFactory factory;
 
     public BankService() {
@@ -59,14 +57,6 @@ public class BankService implements AutoCloseable {
     @Override
     public void close() {
         factory.close();
-    }
-
-    private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5433/minibank",
-                "minibank",
-                System.getenv("MINIBANK_DB_PASSWORD")
-        );
     }
 
     public Client registerClient(String name, String email) {
@@ -167,24 +157,6 @@ public class BankService implements AutoCloseable {
         } catch (PersistenceException e) {
             throw new IllegalStateException(
                     "Не удалось записать транзакцию для счёта " + accountId, e);
-        }
-    }
-
-    static class AccountNotFoundException extends IllegalArgumentException {
-        AccountNotFoundException(long accountId) {
-            super("Account not found: " + accountId);
-        }
-    }
-
-    static class InsufficientFundsException extends IllegalStateException {
-        InsufficientFundsException(long accountId) {
-            super("Insufficient funds on account " + accountId);
-        }
-    }
-
-    static class ClientNotFoundException extends IllegalArgumentException {
-        ClientNotFoundException(long clientId) {
-            super("Client not found: " + clientId);
         }
     }
 }

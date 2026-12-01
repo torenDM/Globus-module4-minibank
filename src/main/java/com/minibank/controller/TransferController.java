@@ -1,6 +1,8 @@
-package com.minibank;
+package com.minibank.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.minibank.exception.AccountNotFoundException;
+import com.minibank.exception.InsufficientFundsException;
+import com.minibank.service.TransferService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,9 +37,9 @@ public class TransferController {
         try {
             transferService.transfer(request.fromAccountId(), request.toAccountId(), request.amount());
             return ResponseEntity.ok(Map.of("message", "Перевод выполнен"));
-        } catch (BankService.AccountNotFoundException e) {
+        } catch (AccountNotFoundException e) {
             return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
-        } catch (BankService.InsufficientFundsException e) {
+        } catch (InsufficientFundsException e) {
             return ResponseEntity.status(409).body(Map.of("error", e.getMessage()));
         } catch (DataAccessException e) {
             return ResponseEntity.status(500).body(Map.of("error", "Не удалось выполнить перевод"));

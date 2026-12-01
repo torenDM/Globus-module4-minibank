@@ -1,5 +1,6 @@
-package com.minibank;
+package com.minibank.repository;
 
+import com.minibank.model.Account;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

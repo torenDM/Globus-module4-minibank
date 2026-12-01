@@ -1,10 +1,10 @@
-package com.minibank;
+package com.minibank.demo;
 
-import jakarta.persistence.Persistence;
+import com.minibank.model.Account;
+import com.minibank.model.Client;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 
 public class HibernateDemo {
     public static void main(String[] args) {

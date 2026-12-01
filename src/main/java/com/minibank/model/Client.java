@@ -1,4 +1,4 @@
-package com.minibank;
+package com.minibank.model;
 
 import jakarta.persistence.*;
 import java.util.ArrayList;
@@ -49,5 +49,5 @@ public class Client {
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }
-    List<Account> getAccounts() { return accounts; }
+    public List<Account> getAccounts() { return accounts; }
 }

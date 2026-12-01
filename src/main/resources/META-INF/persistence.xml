@@ -6,9 +6,9 @@
              version="3.2">
     <persistence-unit name="minibank" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-        <class>com.minibank.Client</class>
-        <class>com.minibank.Account</class>
-        <class>com.minibank.Transaction</class>
+        <class>com.minibank.model.Client</class>
+        <class>com.minibank.model.Account</class>
+        <class>com.minibank.model.Transaction</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

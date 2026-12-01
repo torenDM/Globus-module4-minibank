@@ -1,6 +1,7 @@
-package com.minibank;
+package com.minibank.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.minibank.model.Client;
+import com.minibank.service.ClientService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
