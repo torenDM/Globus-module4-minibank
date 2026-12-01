@@ -1,21 +1,22 @@
 package com.minibank;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class ClientService {
-    @Autowired
-    private ClientRepository clientRepository;
+    private final ClientRepository clientRepository;
+    private final AccountRepository accountRepository;
 
-    @Autowired
-    private AccountService accountService;
+    public ClientService(ClientRepository clientRepository, AccountRepository accountRepository) {
+        this.clientRepository = clientRepository;
+        this.accountRepository = accountRepository;
+    }
 
     public Client registerClient(String name, String email) {
         return clientRepository.save(new Client(name, email));
     }
-
 
     public Client getClient(Long clientId) {
         return clientRepository.findById(clientId)
@@ -24,6 +25,6 @@ public class ClientService {
 
     public List<Account> getAccounts(Long clientId) {
         getClient(clientId);
-        return accountService.findAccountsByClientId(clientId);
+        return accountRepository.findByClient_Id(clientId);
     }
 }

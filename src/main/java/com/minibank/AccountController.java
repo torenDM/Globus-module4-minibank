@@ -13,11 +13,14 @@ import java.util.Map;
 
 @RestController
 public class AccountController {
-    @Autowired
-    private AccountService accountService;
 
-    @Autowired
-    private ClientService clientService;
+    private final AccountService accountService;
+    private final ClientService clientService;
+
+    public AccountController(AccountService accountService, ClientService clientService) {
+        this.accountService = accountService;
+        this.clientService = clientService;
+    }
 
     @PostMapping("/accounts")
     public ResponseEntity<?> openAccount(@RequestBody(required = false) CreateAccountRequest request) {

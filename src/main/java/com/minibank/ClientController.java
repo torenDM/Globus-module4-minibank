@@ -14,8 +14,12 @@ import java.util.Map;
 
 @RestController
 public class ClientController {
-    @Autowired
-    private ClientService clientService;
+
+    private final ClientService clientService;
+
+    public ClientController(ClientService clientService) {
+        this.clientService = clientService;
+    }
 
     @PostMapping("/clients")
     public ResponseEntity<?> createClient(@RequestBody(required = false) CreateClientRequest request) {

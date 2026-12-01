@@ -2,17 +2,22 @@ package com.minibank;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
 @Service
 public class TransferService {
-    @Autowired
-    private AccountRepository accountRepository;
 
-    @Autowired
-    private TransactionRepository transactionRepository;
+    private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
 
+    public TransferService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
+        this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
+    }
+
+    @Transactional
     public void transfer(Long fromId, Long toId, BigDecimal amount) {
         Account from = getAccount(fromId);
         if (from.getBalance().compareTo(amount) < 0) {

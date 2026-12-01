@@ -14,8 +14,11 @@ import java.util.Map;
 
 @RestController
 public class TransferController {
-    @Autowired
-    private TransferService transferService;
+    private final TransferService transferService;
+
+    public TransferController(TransferService transferService) {
+        this.transferService = transferService;
+    }
 
     @PostMapping("/transfer")
     public ResponseEntity<Map<String, String>> transfer(
