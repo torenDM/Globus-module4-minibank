@@ -1,0 +1,20 @@
+package com.minibank;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.math.BigDecimal;
+
+
+public interface AccountRepository extends JpaRepository<Account, Long> {
+    List<Account> findByClient_Id(Long clientId);
+
+    @Modifying
+    @Transactional
+    @Query("update Account a set a.balance = a.balance + :delta where a.id = :id")
+    int changeBalance(@Param("id") Long id, @Param("delta") BigDecimal delta);
+}
