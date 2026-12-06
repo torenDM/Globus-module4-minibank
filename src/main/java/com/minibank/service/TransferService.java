@@ -6,6 +6,9 @@ import com.minibank.exception.AccountNotFoundException;
 import com.minibank.exception.InsufficientFundsException;
 import com.minibank.repository.AccountRepository;
 import com.minibank.repository.TransactionRepository;
+import com.minibank.config.MiniBankProperties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,10 +19,15 @@ public class TransferService {
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
+    private static final Logger LOG = LoggerFactory.getLogger(TransferService.class);
+    private final MiniBankProperties properties;
 
-    public TransferService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
+    public TransferService(AccountRepository accountRepository,
+                           TransactionRepository transactionRepository,
+                           MiniBankProperties properties) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
+        this.properties = properties;
     }
 
     @Transactional
@@ -27,6 +35,11 @@ public class TransferService {
         Account from = getAccount(fromId);
         if (from.getBalance().compareTo(amount) < 0) {
             throw new InsufficientFundsException(fromId);
+        }
+
+        if (amount.compareTo(properties.largeTransferThreshold()) >= 0) {
+            LOG.info("Запрос на крупный перевод: сумма={}, порог={}",
+                    amount, properties.largeTransferThreshold());
         }
 
         BigDecimal debit = amount.negate();
