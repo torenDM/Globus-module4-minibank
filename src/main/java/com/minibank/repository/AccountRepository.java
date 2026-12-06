@@ -8,11 +8,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.math.BigDecimal;
 
 
 public interface AccountRepository extends JpaRepository<Account, Long> {
     List<Account> findByClient_Id(Long clientId);
+    Optional<Account> findByAccountNumber(String accountNumber);
 
     @Modifying
     @Transactional

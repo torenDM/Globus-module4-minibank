@@ -14,7 +14,6 @@
         <properties>
             <property name="jakarta.persistence.jdbc.url"
                       value="jdbc:postgresql://localhost:5433/minibank"/>
-            <property name="jakarta.persistence.jdbc.user" value="minibank"/>
             <property name="hibernate.hbm2ddl.auto" value="validate"/>
             <property name="hibernate.show_sql" value="true"/>
         </properties>

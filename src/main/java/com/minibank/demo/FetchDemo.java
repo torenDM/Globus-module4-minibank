@@ -1,39 +1,39 @@
 package com.minibank.demo;
 
-import com.minibank.model.Client;
-import jakarta.persistence.Persistence;
+import com.minibank.MiniBankApplication;
+import com.minibank.repository.AccountRepository;
+import com.minibank.repository.ClientRepository;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 
 import java.util.List;
 import java.util.Map;
 
 public class FetchDemo {
     public static void main(String[] args) {
-        String password = System.getenv("MINIBANK_DB_PASSWORD");
-        if (password == null || password.isBlank()) {
-            throw new IllegalStateException("Укажи MINIBANK_DB_PASSWORD в настройках запуска");
-        }
+        var app = new SpringApplication(MiniBankApplication.class);
+        app.setWebApplicationType(WebApplicationType.NONE);
+        app.setDefaultProperties(Map.of("spring.jpa.show-sql", "true"));
 
-        try (var factory = Persistence.createEntityManagerFactory(
-                "minibank", Map.of("jakarta.persistence.jdbc.password", password));
-             var em = factory.createEntityManager()) {
+        try (var context = app.run(args)) {
+            var clients = context.getBean(ClientRepository.class);
+            var accounts = context.getBean(AccountRepository.class);
 
-            System.out.println("--- Начало замера ---");
+            var client = clients.findByEmail("spring-624e3676@example.test")
+                    .orElseThrow(() -> new IllegalStateException("Клиент с таким email не найден"));
+            System.out.printf("findByEmail: клиент %d, %s%n", client.getId(), client.getName());
 
-            List<Client> clients = em.createQuery("""
-                SELECT c FROM Client c
-                LEFT JOIN FETCH c.accounts
-                WHERE c.id IN :ids
-                ORDER BY c.id
-                """, Client.class)
-                    .setParameter("ids", List.of(4L, 5L, 6L))
-                    .getResultList();
+            var account = accounts.findByAccountNumber("SPR-990705ef")
+                    .orElseThrow(() -> new IllegalStateException("Счёт с таким номером не найден"));
+            System.out.printf("findByAccountNumber: счёт %d, баланс %s%n",
+                    account.getId(), account.getBalance());
 
-            for (Client client : clients) {
+            System.out.println("--- Начало замера JOIN FETCH ---");
+            for (var found : clients.findAllWithAccountsByIds(List.of(4L, 5L, 6L))) {
                 System.out.printf("Клиент %d — счетов %d%n",
-                        client.getId(), client.getAccounts().size());
+                        found.getId(), found.getAccounts().size());
             }
-
-            System.out.println("--- Конец замера ---");
+            System.out.println("--- Конец замера JOIN FETCH ---");
         }
     }
 }

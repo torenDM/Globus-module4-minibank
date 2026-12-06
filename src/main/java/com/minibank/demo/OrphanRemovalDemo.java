@@ -9,11 +9,18 @@ import java.util.UUID;
 
 public class OrphanRemovalDemo {
     public static void main(String[] args) {
-        String password = System.getenv("MINIBANK_DB_PASSWORD");
+        String username = System.getenv("DB_USERNAME");
+        String password = System.getenv("DB_PASSWORD");
+
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new IllegalStateException("Задай DB_USERNAME и DB_PASSWORD в настройках запуска");
+        }
+
         String suffix = UUID.randomUUID().toString().substring(0, 8);
 
-        try (var factory = Persistence.createEntityManagerFactory(
-                "minibank", Map.of("jakarta.persistence.jdbc.password", password))) {
+        try (var factory = Persistence.createEntityManagerFactory("minibank", Map.of(
+                        "jakarta.persistence.jdbc.user", username,
+                        "jakarta.persistence.jdbc.password", password))) {
 
             Account created = factory.callInTransaction(em -> {
                 Client client = new Client("Orphan Demo", "orphan-" + suffix + "@example.test");

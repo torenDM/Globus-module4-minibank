@@ -43,9 +43,11 @@ public class BankService implements AutoCloseable {
     private final EntityManagerFactory factory;
 
     public BankService() {
-        String password = System.getenv("MINIBANK_DB_PASSWORD");
-        if (password == null || password.isBlank()) {
-            throw new IllegalStateException("Укажи MINIBANK_DB_PASSWORD в настройках запуска");
+        String username = System.getenv("DB_USERNAME");
+        String password = System.getenv("DB_PASSWORD");
+
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            throw new IllegalStateException("Задай DB_USERNAME и DB_PASSWORD в настройках запуска");
         }
 
         factory = Persistence.createEntityManagerFactory(
