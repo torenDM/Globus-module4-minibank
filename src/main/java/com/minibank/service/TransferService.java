@@ -21,30 +21,29 @@ public class TransferService {
     private final TransactionRepository transactionRepository;
     private static final Logger LOG = LoggerFactory.getLogger(TransferService.class);
     private final MiniBankProperties properties;
+    private final AccountService accountService;
 
     public TransferService(AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
-                           MiniBankProperties properties) {
+                           MiniBankProperties properties,
+                           AccountService accountService) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.properties = properties;
+        this.accountService = accountService;
     }
 
     @Transactional
     public void transfer(Long fromId, Long toId, BigDecimal amount) {
+        accountService.debit(fromId, amount);
         Account from = getAccount(fromId);
-        if (from.getBalance().compareTo(amount) < 0) {
-            throw new InsufficientFundsException(fromId);
-        }
 
         if (amount.compareTo(properties.largeTransferThreshold()) >= 0) {
             LOG.info("Запрос на крупный перевод: сумма={}, порог={}",
                     amount, properties.largeTransferThreshold());
         }
 
-        BigDecimal debit = amount.negate();
-        changeBalance(fromId, debit);
-        transactionRepository.save(new Transaction(from, debit, "TRANSFER_OUT"));
+        transactionRepository.save(new Transaction(from, amount.negate(), "TRANSFER_OUT"));
 
         Account to = getAccount(toId);
         changeBalance(toId, amount);
