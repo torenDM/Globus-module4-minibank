@@ -1,0 +1,16 @@
+1. Без volatile
+
+Рабочий поток запущен
+Главный поток установил running = false
+Таймаут: рабочий поток не увидел изменение флага
+
+Process finished with exit code 0
+
+2. С volatile
+
+Рабочий поток запущен
+Главный поток установил running = false
+Рабочий поток завершился
+Рабочий поток успешно остановлен
+
+Process finished with exit code 0
