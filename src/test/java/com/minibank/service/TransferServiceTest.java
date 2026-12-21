@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -52,13 +53,20 @@ class TransferServiceTest {
     @Mock
     private Account recipient;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private TransferService transferService;
 
     @BeforeEach
     void setUp() {
         transferService = new TransferService(
-                accountRepository, transactionRepository,
-                new MiniBankProperties(THRESHOLD), accountService);
+                accountRepository,
+                transactionRepository,
+                new MiniBankProperties(THRESHOLD),
+                accountService,
+                eventPublisher
+        );
     }
 
     @Test

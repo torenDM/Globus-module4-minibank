@@ -59,7 +59,7 @@
 - `GET /accounts/{id}` - посмотреть счет
 - `GET /accounts/{id}/transactions` - посмотреть историю транзакций
 
-# Модуль 6 — Hibernate
+# Модуль 6 - Hibernate
 
 Перевёл `BankService` с JDBC на Hibernate. Клиенты, счета и операции по-прежнему хранятся в PostgreSQL. Схемой управляет Liquibase
 
@@ -72,7 +72,7 @@
 Для запуска нужно применить миграции через `liquibase:update` и указать `MINIBANK_DB_PASSWORD` в настройках запуска. 
 После миграции на Hibernate повторно проверил через `WebMain` создание клиента, открытие счёта и перевод
 
-# Модуль 7.1 — Spring Boot и транзакции
+# Модуль 7.1 - Spring Boot и транзакции
 Перенёс HTTP API MiniBank на Spring Boot. Разложил код по пакетам
 `controller`, `service`, `repository`, `model` и `exception`.
 Примеры Hibernate лежат в `demo`
@@ -111,7 +111,7 @@
 Проверил переопределение через внешний YAML при перезапуске приложения без пересборки.
 С порогом `0.50` перевод на `1` вернул `200`, а в логе появилось сообщение о крупном переводе
 
-## Модуль 9 — Тестирование
+# Модуль 9 - Тестирование
 
 ```sh
 mvn test
@@ -121,3 +121,46 @@ mvn test
 - 3 интеграционных теста через MockMvc и H2 проверяют успешный перевод, нехватку средств и откат при отсутствующем получателе. 
 При откате баланс отправителя сохраняется, а запись о списании не появляется.
 - Для тестов используется H2 в памяти. Запуск PostgreSQL и настройка `DB_USERNAME` и `DB_PASSWORD` для них не нужны.
+
+# Модуль 8 - Apache Kafka
+
+Подключил Apache Kafka через kafka-clients без использования Spring Kafka, после успешного перевода публикуется событие в топик `transaction-events`. 
+Публикация выполняется после фиксации транзакции PostgreSQL, добавил отдельный Consumer для обработки событий и отправки уведомлений
+
+### Исправленные проблемы
+
+- Настроил `acks=all` и `enable.idempotence=true`.
+- Добавил обработку ошибок отправки через callback.
+- Реализовал проверку дубликатов событий через HashSet.
+- Добавил обработку некорректных сообщений и отправку в DLQ.
+- Настроил ручное подтверждение offset после обработки сообщения.
+
+### Запуск Kafka
+
+```powershell
+docker run -d --name minibank-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.2
+docker exec minibank-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic transaction-events --partitions 1 --replication-factor 1
+docker exec minibank-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic transaction-events-dlq --partitions 1 --replication-factor 1
+```
+
+Для повторного запуска существующего контейнера:
+```powershell
+docker start minibank-kafka
+```
+
+После запуска Kafka необходимо запустить MiniBankApplication
+и NotificationConsumer
+
+### Результаты проверок
+
+| Сценарий | До исправления | После исправления |
+|---|---|---|
+| Повторная доставка события | Два уведомления | Одно уведомление |
+| Некорректный JSON | Consumer завершается | Сообщение отправляется в DLQ |
+| Обработка следующих событий | Прекращается | Продолжается |
+
+Логи демонстраций:
+- [До исправления](docs/kafka-before.txt)
+- [После исправления](docs/kafka-after.txt)
+
+Идемпотентность Consumer реализована в памяти и действует в пределах одного запуска приложения

@@ -1,0 +1,32 @@
+Настройки Producer:
+acks=0
+enable.idempotence=false
+Обработка ошибок через callback отсутствует.
+
+Настройки Consumer:
+Проверка дубликатов eventId отсутствует.
+Обработка исключений при чтении сообщения отсутствует.
+
+1. Проверка публикации события после успешного перевода
+20:17:58.503 INFO Уведомление отправлено: eventId=2150e038-dd9a-4c33-b895-b1bf83a0f163, offset=0
+
+2. Проверка повторной доставки одного события
+20:18:32.112 INFO Уведомление отправлено: eventId=60b0ca46-ee81-4c21-88e3-566211201035, offset=1
+20:18:32.118 INFO Уведомление отправлено: eventId=60b0ca46-ee81-4c21-88e3-566211201035, offset=2
+Результат: два уведомления отправлены для одного eventId
+
+3. Отправка некорректного сообщения
+Сообщение: broken-json
+20:19:01.811 INFO Revoke previously assigned partitions [transaction-events-0]
+20:19:01.827 INFO Metrics scheduler closed
+20:19:01.832 INFO App info kafka.consumer for consumer-minibank-notifications-1 unregistered
+Exception in thread "main" tools.jackson.core.exc.StreamReadException:
+Unrecognized token 'broken': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+    at tools.jackson.core.JsonParser._constructReadException(JsonParser.java:1856)
+    at tools.jackson.core.json.ReaderBasedJsonParser._reportInvalidToken(ReaderBasedJsonParser.java:3195)
+    at tools.jackson.core.json.ReaderBasedJsonParser._handleOddValue(ReaderBasedJsonParser.java:2112)
+    at tools.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:809)
+    at tools.jackson.databind.ObjectMapper._initForReading(ObjectMapper.java:2734)
+    at tools.jackson.databind.ObjectMapper._readMapAndClose(ObjectMapper.java:2629)
+    at tools.jackson.databind.ObjectMapper.readValue(ObjectMapper.java:1544)
+    at com.minibank.kafka.NotificationConsumer.main(NotificationConsumer.java:27)
