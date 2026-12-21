@@ -7,12 +7,16 @@ import com.minibank.exception.InsufficientFundsException;
 import com.minibank.repository.AccountRepository;
 import com.minibank.repository.TransactionRepository;
 import com.minibank.config.MiniBankProperties;
+import com.minibank.kafka.TransferEvent;
+
+import org.springframework.context.ApplicationEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Service
 public class TransferService {
@@ -22,15 +26,18 @@ public class TransferService {
     private static final Logger LOG = LoggerFactory.getLogger(TransferService.class);
     private final MiniBankProperties properties;
     private final AccountService accountService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TransferService(AccountRepository accountRepository,
                            TransactionRepository transactionRepository,
                            MiniBankProperties properties,
-                           AccountService accountService) {
+                           AccountService accountService,
+                           ApplicationEventPublisher eventPublisher) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.properties = properties;
         this.accountService = accountService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -48,6 +55,7 @@ public class TransferService {
         Account to = getAccount(toId);
         changeBalance(toId, amount);
         transactionRepository.save(new Transaction(to, amount, "TRANSFER_IN"));
+        eventPublisher.publishEvent(new TransferEvent(UUID.randomUUID().toString(), fromId, toId, amount));
     }
 
     private Account getAccount(Long id) {

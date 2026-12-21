@@ -1,0 +1,24 @@
+Настройки Producer:
+acks=all
+enable.idempotence=true
+Добавлена обработка ошибок через callback.
+
+1. Обработка битого сообщения после перезапуска Consumer
+20:46:39.820 WARN Сообщение отправлено в DLQ: offset=3, value=broken-json
+
+2. Проверка идемпотентности и обработки ошибочных сообщений
+20:48:01.378 INFO Уведомление отправлено: eventId=37e5af04-c08e-466d-8e8a-ca688173109a, offset=4
+20:48:01.383 INFO Дубликат пропущен: eventId=37e5af04-c08e-466d-8e8a-ca688173109a, offset=5
+20:48:01.402 WARN Сообщение отправлено в DLQ: offset=6, value=broken-json-after
+20:48:01.405 INFO Уведомление отправлено: eventId=f25b6247-ea05-4cac-a2eb-517e64445499, offset=7
+
+3. Проверка содержимого топика transaction-events-dlq
+broken-json
+broken-json-after
+Processed a total of 2 messages
+
+4. Проверка публикации события после успешного перевода
+Producer:
+20:50:40.691 INFO Kafka event sent: eventId=faa28dd5-e2a3-488c-9e47-483443a8840a, topic=transaction-events, partition=0, offset=8
+Consumer:
+20:50:40.687 INFO Уведомление отправлено: eventId=faa28dd5-e2a3-488c-9e47-483443a8840a, offset=8
